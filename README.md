@@ -1,4 +1,4 @@
-#🏠 Indian Cities Rental Price Predictor
+🏠 **Indian Cities Rental Price Predictor**
 
 An interactive machine learning web application that estimates monthly residential rental prices across major Indian cities (Mumbai, Pune, Nagpur, Bangalore, and New Delhi). Built using **Scikit-Learn** for regression modeling and **Streamlit** for the user interface.
 
