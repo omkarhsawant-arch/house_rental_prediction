@@ -1,19 +1,32 @@
 import streamlit as st
-import joblib 
+import joblib
 import os
 import pandas as pd
+import sklearn
+from train_model import train_and_save_model
 
 st.set_page_config(page_title="House Rental Prediction", page_icon="🏠", layout="centered")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATA_PATH = os.path.join(BASE_DIR, "cities_magicbricks_rental_prices.csv")
 MODEL_PATH = os.path.join(BASE_DIR, "models", "model.pkl")
 
 
 @st.cache_resource
 def load_model_bundle():
-    if not os.path.exists(MODEL_PATH):
-        raise FileNotFoundError(f"File not found at: {MODEL_PATH}")
-    return joblib.load(MODEL_PATH)
+    if os.path.exists(MODEL_PATH):
+        try:
+            bundle = joblib.load(MODEL_PATH)
+            # Retrain if saved with a different scikit-learn version to avoid Cython/pickle incompatibilities
+            if bundle.get("sklearn_version") == sklearn.__version__:
+                return bundle
+        except Exception:
+            pass
+
+    if not os.path.exists(DATA_PATH):
+        raise FileNotFoundError(f"Training data not found at: {DATA_PATH}")
+
+    return train_and_save_model(data_path=DATA_PATH, model_path=MODEL_PATH, verbose=False)
 
 
 try:
